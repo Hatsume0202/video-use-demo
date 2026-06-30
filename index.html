@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Use - 让 AI 学会编辑视频</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff6b35',
+                        dark: '#0f172a',
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .bg-grid {
+                background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                                  linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-white min-h-screen bg-grid">
+    <!-- Hero Section -->
+    <header class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none"></div>
+        <div class="container mx-auto px-6 py-20 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-8">
+                    <i class="fa fa-star text-primary"></i>
+                    <span class="text-sm text-primary/90">GitHub Trending 热门项目</span>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    <span class="bg-gradient-to-r from-primary to-orange-400 text-gradient">Video Use</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 mb-8 leading-relaxed">
+                    让 AI 像人类一样编辑视频<br>
+                    <span class="text-gray-400 text-lg">通过转录 + 时间线可视化，LLM 无需观看就能理解视频</span>
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="https://github.com/browser-use/video-use" target="_blank" 
+                       class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2">
+                        <i class="fa fa-github"></i>
+                        查看源码
+                    </a>
+                    <a href="#how-it-works" 
+                       class="bg-white/10 hover:bg-white/20 border border-white/20 px-8 py-3 rounded-lg font-semibold transition-all hover:scale-105">
+                        了解原理
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">核心思想</h2>
+            <p class="text-gray-400 text-center mb-16 max-w-2xl mx-auto">
+                LLM 不直接观看视频 —— 它通过文字和可视化时间线来「阅读」视频
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-8 hover:border-primary/50 transition-all hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-primary/20 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-file-text-o text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">音频转录层</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        通过 ElevenLabs Scribe 获取词级时间戳、说话人分离和音频事件（笑声、掌声）。所有素材打包成 ~12KB 的紧凑 markdown 文件
+                    </p>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-xl p-8 hover:border-primary/50 transition-all hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-primary/20 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-film text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">视觉复合层</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        timeline_view 生成胶片条 + 波形图 + 单词标签的 PNG 图像。仅在决策点调用，避免 token 浪费
+                    </p>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-xl p-8 hover:border-primary/50 transition-all hover:-translate-y-1">
+                    <div class="w-14 h-14 bg-primary/20 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-cogs text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">智能剪辑层</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        LLM 根据文字理解内容，选择剪辑点，自动去语气词，调色，生成字幕。自我评估后才展示给用户
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-20 bg-white/5">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">主要功能</h2>
+            <p class="text-gray-400 text-center mb-16">对话式视频编辑，无需专业软件</p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">智能剪辑</h4>
+                        <p class="text-gray-400 text-sm">自动去除嗯、啊等填充词和拍摄间隙</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">自动调色</h4>
+                        <p class="text-gray-400 text-sm">支持多种预设风格或自定义滤镜链</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">字幕生成</h4>
+                        <p class="text-gray-400 text-sm">词级精准字幕，支持自定义样式</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">动画叠加</h4>
+                        <p class="text-gray-400 text-sm">支持 HyperFrames、Remotion、Manim</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">音频淡入淡出</h4>
+                        <p class="text-gray-400 text-sm">30ms 自动淡入淡出，消除爆音</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">自我评估</h4>
+                        <p class="text-gray-400 text-sm">渲染后自动检查每个剪辑点</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">会话记忆</h4>
+                        <p class="text-gray-400 text-sm">project.md 持久化，下次继续编辑</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="text-primary mt-1"><i class="fa fa-check-circle"></i></div>
+                    <div>
+                        <h4 class="font-semibold mb-1">多轨选择</h4>
+                        <p class="text-gray-400 text-sm">自动从多个 take 中选择最佳片段</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Example -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">工作流程</h2>
+            <p class="text-gray-400 text-center mb-16">转录 → 打包 → LLM 决策 → EDL → 渲染 → 自检</p>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-gray-900/80 border border-white/10 rounded-xl overflow-hidden">
+                    <div class="flex items-center gap-2 px-4 py-3 bg-white/5 border-b border-white/10">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="ml-4 text-gray-400 text-sm font-mono">takes_packed.md</span>
+                    </div>
+                    <pre class="p-6 text-sm text-gray-300 font-mono overflow-x-auto"><code>## C0103  (duration: 43.0s, 8 phrases)
+  [002.52-005.36] S0 Ninety percent of what a web agent does is completely wasted.
+  [006.08-006.74] S0 We fixed this.
+  [007.89-010.45] S0 Browser Use is the first agent that gets the DOM.
+  [011.23-013.89] S0 Not screenshots — actual structured HTML.
+  [015.00-017.45] S0 Today we're launching something new.
+  [018.67-021.34] S0 Video Use.
+  [022.12-025.78] S0 Edit any video by conversation, 100% open source.
+  [027.00-032.45] S0 (laughs) Drop footage in a folder, talk to Claude, get final.mp4.</code></pre>
+                </div>
+
+                <div class="mt-8 text-center text-gray-400">
+                    <p>LLM 阅读上面的紧凑转录，理解每个片段的内容和时间点</p>
+                    <p class="mt-2">然后在需要时调用 <code class="bg-white/10 px-2 py-1 rounded">timeline_view.py</code> 查看具体画面</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/10">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-gray-400 mb-4">
+                本项目由 <a href="https://github.com/browser-use" target="_blank" class="text-primary hover:underline">Browser Use</a> 团队开源
+            </p>
+            <div class="flex justify-center gap-6">
+                <a href="https://github.com/browser-use/video-use" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa fa-github text-xl"></i>
+                </a>
+                <a href="https://browser-use.com" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa fa-globe text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
